@@ -11,7 +11,7 @@ import {
 } from '@/lib/meetings-db';
 
 import { AuthError } from 'next-auth';
-import { signIn, signOut } from '@/auth';
+import { auth, signIn, signOut } from '@/auth';
 
 const hymnSchema = (label: string) =>
     z.object({
@@ -152,11 +152,25 @@ function parseMeetingId(id: string): number {
     return meetingId;
 }
 
+// Server Actions can be invoked without going through a page, so each
+// mutation must check the session itself.
+async function requireAuth() {
+    const session = await auth();
+
+    if (!session?.user) {
+        throw new Error('Unauthorized');
+    }
+
+    return session;
+}
+
 // CREATE
 export async function createMeeting(
     prevState: State,
     formData: FormData
 ): Promise<State> {
+    await requireAuth();
+
     const parsed = MeetingFormSchema.safeParse(getMeetingData(formData));
 
     if (!parsed.success) {
@@ -183,6 +197,8 @@ export async function updateMeeting(
     prevState: State,
     formData: FormData
 ): Promise<State> {
+    await requireAuth();
+
     const meetingId = parseMeetingId(id);
 
     const parsed = MeetingFormSchema.safeParse(getMeetingData(formData));
@@ -213,6 +229,8 @@ export async function updateMeeting(
 
 // DELETE
 export async function deleteMeeting(id: string) {
+    await requireAuth();
+
     const meetingId = parseMeetingId(id);
 
     try {
