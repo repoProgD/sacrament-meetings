@@ -11,7 +11,7 @@ import {
 } from '@/lib/meetings-db';
 
 import { AuthError } from 'next-auth';
-import { signIn } from '@/auth';
+import { signIn, signOut } from '@/auth';
 
 const hymnSchema = (label: string) =>
     z.object({
@@ -245,4 +245,9 @@ export async function authenticate(
         // signIn redirects by throwing, so anything else must be rethrown
         throw error;
     }
+}
+
+// LOGOUT
+export async function logout() {
+    await signOut({ redirectTo: '/' });
 }

@@ -2,6 +2,7 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import NavLinks from './NavLinks';
+import AuthButton from './AuthButton';
 
 export default async function Header() {
     await connection();
@@ -15,15 +16,21 @@ export default async function Header() {
     }).format(new Date());
 
     return (
-        <header className="bg-gray-900 text-white p-4"> 
+        <header className="bg-gray-900 text-white p-4">
             <div>
                 <p className="text-xl font-semibold">San Miguel Ward</p>
                 <p>{currentDate}</p>
             </div>
 
-            <Suspense fallback={<nav />}>
-                <NavLinks />
-            </Suspense>
+            <div className="flex items-center justify-between">
+                <Suspense fallback={<nav />}>
+                    <NavLinks />
+                </Suspense>
+
+                <Suspense fallback={null}>
+                    <AuthButton />
+                </Suspense>
+            </div>
         </header>
     );
 }
