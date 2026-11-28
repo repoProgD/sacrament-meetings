@@ -17,9 +17,23 @@ const geistMono = Geist_Mono({
     subsets: ["latin"],
 });
 
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000";
+
 export const metadata: Metadata = {
-    title: "Sacrament Meetings",
+    metadataBase: new URL(siteUrl),
+    title: {
+        default: "Sacrament Meetings",
+        template: "%s | Sacrament Meetings",
+    },
     description: "Manage and view sacrament meeting programs.",
+    openGraph: {
+        title: "Sacrament Meetings",
+        description: "Manage and view sacrament meeting programs.",
+        siteName: "Sacrament Meetings",
+        type: "website",
+    },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
