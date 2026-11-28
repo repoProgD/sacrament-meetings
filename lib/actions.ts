@@ -1,3 +1,4 @@
+// lib/actions.ts
 'use server';
 
 import { z } from 'zod';
@@ -8,6 +9,9 @@ import {
     updateMeeting as updateMeetingInDb,
     deleteMeeting as deleteMeetingInDb,
 } from '@/lib/meetings-db';
+
+import { AuthError } from 'next-auth';
+import { signIn } from '@/auth';
 
 const hymnSchema = (label: string) =>
     z.object({
@@ -219,4 +223,26 @@ export async function deleteMeeting(id: string) {
     }
 
     revalidatePath('/meetings');
+}
+
+// LOGIN
+export async function authenticate(
+    prevState: string | undefined,
+    formData: FormData
+): Promise<string | undefined> {
+    try {
+        await signIn('credentials', formData);
+    } catch (error) {
+        if (error instanceof AuthError) {
+            switch (error.type) {
+                case 'CredentialsSignin':
+                    return 'Invalid email or password.';
+                default:
+                    return 'Something went wrong. Please try again.';
+            }
+        }
+
+        // signIn redirects by throwing, so anything else must be rethrown
+        throw error;
+    }
 }
